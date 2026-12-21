@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Undangan Pernikahan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #111827;
+      color: #111827;
+      overflow-x: hidden;
+    }
+
+    /* Struktur Setiap Halaman (Section Fullscreen) */
+    .page-section {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 48px 20px 100px;
+      overflow: hidden;
+    }
+
+    .section-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+    }
+
+    .section-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(248, 250, 252, 0.12);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      z-index: 1;
+    }
+
+    .section-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    /* Tipografi Umum */
+    .script-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 44px;
+      color: #111827;
+      font-weight: 400;
+      line-height: 1.2;
+      margin: 8px 0;
+    }
+
+    .serif-heading {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 28px;
+      color: #111827;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    .subtitle-top {
+      font-size: 12px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    /* Card Transparan Putih 50% */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Tombol Kontrol Musik Latar */
+    .music-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 1000;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background-color: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #49678e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+      transition: transform 0.2s, background-color 0.2s, color 0.2s;
+    }
+
+    .music-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .music-btn.playing {
+      background-color: #49678e;
+      color: #ffffff;
+    }
+
+    .music-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    /* 1. Halaman Cover */
+  #cover {
+      padding-top: 50px; /* Naikkan angkanya jika ingin lebih ke bawah */
+    }
+    #cover .section-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 75vh;
+    }
+
+    .guest-box {
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      padding: 1px;
+      margin-top: auto;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      margin-top: 1px;
+      padding: 12px 24px;
+      background-color: #49678e;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 15px;
+      font-size: 17px; /* <-- UBAH UKURAN TEKS BUKA UNDANGAN DI SINI */
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-primary:hover {
+      background-color: #3b5577;
+    }
+
+    .guest-box p:first-child {
+      margin-bottom: 12px; /* Jarak antara "Kepada Yth..." dan "Tamu Undangan" */
+      line-height: 1.5;
+    }
+
+    #guest-name {
+      margin-top: 1px !important;
+      margin-bottom: 12px !important; /* Jarak antara "Tamu Undangan" dan tombol "Buka Undangan" */
+      line-height: 1.4;
+    }
+
+    /* 2. Halaman Opening */
+    .ayat-text {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 15px;
+      line-height: 1.7;
+      color: #1f2937;
+      margin-bottom: 12px;
+    }
+
+    .ayat-source {
+      font-size: 13px;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    /* 3. Halaman Pengantin */
+    .bride-groom-block {
+      padding: 12px 0;
+    }
+
+    .couple-name {
+      font-family: 'Great Vibes', cursive;
+      font-size: 36px;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+
+    .couple-parents {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #374151;
+    }
+
+    .ampersand {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 26px;
+      color: #49678e;
+      margin: 6px 0;
+    }
+
+    /* 4 & 5. Halaman Akad & Resepsi */
+    .event-detail {
+      margin: 14px 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #371f1f;
+    }
+
+    .event-date {
+      font-size: 17px;
+      font-weight: 700;
+      color: #271111;
+      margin-bottom: 4px;
+    }
+
+    .event-time {
+      font-weight: 600;
+      color: #49678e;
+      margin-bottom: 10px;
+    }
+
+    /* Tanpa Kotak Kaca untuk Halaman Akad & Resepsi */
+    .event-plain {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: none;
+      box-shadow: none;
+      padding: 12px 8px;
+    }
+
+    /* Posisi Countdown (Bebas Atas/Bawah & Kiri/Kanan) */
+    .event-plain .countdown-grid {
+      position: relative;
+      top: 285px;            /* + geser ke BAWAH, - geser ke ATAS */
+      left: 0px;           /* + geser ke KANAN, - geser ke KIRI */
+      margin: 24px 0;      /* Jarak dasar dari elemen di sekitarnya */
+      gap: 8px;
+    }
+
+    /* Posisi & Ukuran Kotak Tombol Lihat Lokasi */
+    .event-plain .btn-primary {
+      position: relative;
+      top: 35px;              /* + geser ke BAWAH, - geser ke ATAS */
+      left: 115px;            /* + geser ke KANAN, - geser ke KIRI */
+      margin: 16px 0;        /* Jarak dasar dari elemen di sekitarnya */
+      padding: 10px 15px;    /* ATAS-BAWAH  KIRI-KANAN (ubah ukuran kotak di sini) */
+      min-width: 125px;      /* Opsional: lebar minimal kotak tombol */
+      text-align: center;    /* Pastikan teks tetap di tengah jika diberi lebar */
+      font-size: 15px;       /* Ukuran teks di dalam tombol */
+    }
+
+    /* 6. Halaman RSVP */
+    #rsvp {
+      align-items: flex-start;
+    }
+
+    #rsvp .section-content {
+      text-align: left;
+    }
+
+    .counter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .counter-box {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .counter-number {
+      font-size: 22px;
+      font-weight: 700;
+      color: #111827;
+      display: block;
+    }
+
+    .counter-label {
+      font-size: 13px;
+      color: #374151;
+      margin-top: 2px;
+      display: block;
+    }
+
+    /* Form Card Transparan Putih 50% */
+    .form-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid rgba(209, 213, 219, 0.9);
+      border-radius: 10px;
+      font-size: 14px;
+      color: #111827;
+      background-color: rgba(255, 255, 255, 0.75);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: #49678e;
+      background-color: #ffffff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 85px;
+    }
+
+    .attendance-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-option {
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #d1d5db;
+      background-color: rgba(255, 255, 255, 0.8);
+      color: #1f2937;
+      transition: all 0.2s ease;
+    }
+
+    .btn-option.active {
+      background-color: #1f1f1f;
+      color: #ffffff;
+      border-color: #1f1f1f;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      margin-top: 6px;
+      background-color: #49678e;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-submit:hover {
+      background-color: #3b5577;
+    }
+
+    .btn-submit:disabled {
+      background-color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      text-align: center;
+      font-size: 13px;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    /* Daftar Ucapan */
+    .ucapan-section {
+      margin-top: 24px;
+      scroll-margin-top: 24px;
+    }
+
+    .ucapan-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .ucapan-card {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .ucapan-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .ucapan-nama {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .ucapan-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-hadir {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-tidak-hadir {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+
+    .ucapan-waktu {
+      font-size: 11px;
+      color: #6b7280;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .ucapan-teks {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #1f2937;
+      white-space: pre-line;
+    }
+
+    .ucapan-empty {
+      text-align: center;
+      font-size: 13px;
+      color: #374151;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px dashed #9ca3af;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    /* 7. Halaman Gift */
+    .gift-desc {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #374151;
+      margin-bottom: 18px;
+    }
+
+    .bank-card {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .bank-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #49678e;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .account-number {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      margin: 6px 0 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .account-holder {
+      font-size: 13px;
+      color: #4b5563;
+      margin-bottom: 12px;
+    }
+
+    .btn-copy {
+      padding: 9px 18px;
+      background-color: #1f1f1f;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-copy:hover {
+      background-color: #374151;
+    }
+
+    /* Gambar QRIS di Bagian Bawah Halaman Gift */
+    .qris-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(75, 85, 99, 0.35);
+      text-align: center;
+    }
+
+    .qris-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .qris-image {
+      width: 100%;
+      max-width: 210px; /* Ubah ukuran maksimal gambar QRIS di sini */
+      height: auto;
+      border-radius: 12px;
+      background-color: #ffffff;
+      padding: 8px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+      display: inline-block;
+    }
+
+    /* 8. Halaman Penutup */
+    .closing-text {
+      font-size: 14px;
+      line-height: 1.7;
+      color: #1f2937;
+      margin-bottom: 18px;
+    }
+
+    .closing-salam {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 18px;
+      color: #111827;
+      margin-bottom: 14px;
+    }
+
+    /* Navigasi Bawah (Bottom Navigation Bar) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      width: calc(100% - 24px);
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.14);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #4b5563;
+      padding: 7px 4px;
+      border-radius: 11px;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      margin-bottom: 3px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active {
+      background-color: #49678e;
+      color: #ffffff;
+    }
+
+    /* Countdown Timer Akad & Resepsi */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 16px 0 8px;
+    }
+
+    .countdown-box {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 10px;
+      padding: 10px 4px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .countdown-value {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+      color: #49678e;
+      line-height: 1.2;
+    }
+
+    .countdown-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #4b5563;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .countdown-status {
+      font-size: 13px;
+      font-weight: 700;
+      color: #49678e;
+      margin: 14px 0 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Audio Backsound: JVKE - golden hour -->
+  <audio id="bg-music" loop preload="metadata">
+    <source src="golden-hour.mp3" type="audio/mpeg">
+  </audio>
+
+  <button type="button" class="music-btn" id="music-toggle" aria-label="Putar atau jeda musik" title="Putar / Jeda Musik">
+    <!-- Ikon Note Musik -->
+    <svg id="icon-music-off" viewBox="0 0 24 24">
+      <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+    </svg>
+    <!-- Ikon Pause saat sedang diputar -->
+    <svg id="icon-music-on" viewBox="0 0 24 24" style="display: none;">
+      <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+    </svg>
+  </button>
+
+  <!-- 1. HALAMAN COVER (Background 1.mp4) -->
+  <section id="cover" class="page-section">
+    <video class="section-video" autoplay loop muted playsinline>
+      <source src="1.mp4" type="video/mp4">
+    </video>
+    <div class="section-overlay"></div>
+
+    <div class="section-content">
+      <div class="guest-box">
+        <p style="font-size: 14px; color: #4b5563;">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
+        <p id="guest-name" style="font-size: 18px; font-weight: 700; margin-top: 4px; color: #111827;">Tamu Undangan</p>
+        <a href="#opening" class="btn-primary">Buka Undangan</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. HALAMAN OPENING (Background 2.mp4) -->
+  <section id="opening" class="page-section">
+    <video class="section-video" autoplay loop muted playsinline>
+      <source src="2.mp4" type="video/mp4">
+    </video>
+    <div class="section-overlay"></div>
+
+  </section>
+
+  <!-- 3. HALAMAN PENGANTIN (Background 3.mp4) -->
+  <section id="pengantin" class="page-section">
+    <video class="section-video" autoplay loop muted playsinline>
+      <source src="3.mp4" type="video/mp4">
+    </video>
+    <div class="section-overlay"></div>
+
+  </section>
+
+  <!-- 4. HALAMAN AKAD (Background 4.mp4) -->
+  <section id="akad" class="page-section">
+    <video class="section-video" autoplay loop muted playsinline>
+      <source src="4.mp4" type="video/mp4">
+    </video>
+    <div class="section-overlay"></div>
+
+    <div class="section-content">
+      <div class="glass-card event-plain">
+        <div class="event-detail">
+        </div>
+
+        <!-- Countdown Akad -->
+        <div class="countdown-grid" id="countdown-akad">
+          <div class="countdown-box">
+            <span class="countdown-value" data-unit="days">00</span>
+            <span class="countdown-label">Hari</span>
+          </div>
+          <div class="countdown-box">
+            <span class="countdown-value" data-unit="hours">00</span>
+            <span class="countdown-label">Jam</span>
+          </div>
+          <div class="countdown-box">
+            <span class="countdown-value" data-unit="minutes">00</span>
+            <span class="countdown-label">Menit</span>
+          </div>
+          <div class="countdown-box">
+            <span class="countdown-value" data-unit="seconds">00</span>
+            <span class="countdown-label">Detik</span>
+          </div>
+        </div>
+
+        <a href="https://maps.app.goo.gl/bxKuDhzCDULiumq88" target="_blank" rel="noopener" class="btn-primary">Lihat Lokasi</a>
+
+        <div class="event-detail" style="margin-top: 8px;">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. HALAMAN RESEPSI (Background 5.mp4) -->
+  <section id="resepsi" class="page-section">
+    <video class="section-video" autoplay loop muted playsinline>
+      <source src="5.mp4" type="video/mp4">
+    </video>
+    <div class="section-overlay"></div>
+
+    <div class="section-content">
+      <div class="glass-card event-plain">
+        <div class="event-detail">
+        </div>
+
+        <!-- Countdown Resepsi -->
+        <div class="countdown-grid" id="countdown-resepsi">
+          <div class="countdown-box">
+            <span class="countdown-value" data-unit="days">00</span>
+            <span class="countdown-label">Hari</span>
+          </div>
+          <div class="countdown-box">
+            <span class="countdown-value" data-unit="hours">00</span>
+            <span class="countdown-label">Jam</span>
+          </div>
+          <div class="countdown-box">
+            <span class="countdown-value" data-unit="minutes">00</span>
+            <span class="countdown-label">Menit</span>
+          </div>
+          <div class="countdown-box">
+            <span class="countdown-value" data-unit="seconds">00</span>
+            <span class="countdown-label">Detik</span>
+          </div>
+        </div>
+
+        <a href="https://maps.app.goo.gl/iBZjWw1Pe7ovN3es5" target="_blank" rel="noopener" class="btn-primary">Lihat Lokasi</a>
+
+        <div class="event-detail" style="margin-top: 8px;">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. HALAMAN RSVP & UCAPAN (Background 6.mp4) -->
+  <section id="rsvp" class="page-section">
+    <video class="section-video" autoplay loop muted playsinline>
+      <source src="6.mp4" type="video/mp4">
+    </video>
+    <div class="section-overlay"></div>
+
+    <div class="section-content">
+      <h2 class="serif-heading" style="text-align: center;">Konfirmasi Kehadiran</h2>
+
+      <div class="counter-grid">
+        <div class="counter-box">
+          <span class="counter-number" id="count-hadir">0</span>
+          <span class="counter-label">Hadir</span>
+        </div>
+        <div class="counter-box">
+          <span class="counter-number" id="count-tidak-hadir">0</span>
+          <span class="counter-label">Tidak Hadir</span>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <form id="rsvp-form">
+          <div class="form-group">
+            <label for="nama">Nama</label>
+            <input type="text" id="nama" name="nama" placeholder="Masukkan nama Anda" required>
+          </div>
+
+          <div class="form-group">
+            <label for="jumlah">Jumlah</label>
+            <input type="number" id="jumlah" name="jumlah" min="1" max="10" value="1" required>
+          </div>
+
+          <div class="form-group">
+            <label>Pilihan Kehadiran</label>
+            <div class="attendance-options">
+              <button type="button" class="btn-option active" data-value="Hadir">Hadir</button>
+              <button type="button" class="btn-option" data-value="Tidak Hadir">Tidak Hadir</button>
+            </div>
+            <input type="hidden" id="kehadiran" name="kehadiran" value="Hadir">
+          </div>
+
+          <div class="form-group">
+            <label for="ucapan">Ucapan</label>
+            <textarea id="ucapan" name="ucapan" placeholder="Tulis ucapan & doa..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn-submit" id="btn-kirim">Kirim</button>
+          <div class="status-msg" id="status-msg"></div>
+        </form>
+      </div>
+
+      <!-- Daftar Ucapan Tamu (Maksimal 20 Terbaru) -->
+      <div class="ucapan-section" id="ucapan-doa">
+        <h3 class="serif-heading" style="font-size: 22px; text-align: center;">Ucapan &amp; Doa</h3>
+        <div class="ucapan-list" id="ucapan-list">
+          <div class="ucapan-empty">Memuat ucapan...</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. HALAMAN GIFT (Background 6.mp4) -->
+  <section id="gift" class="page-section">
+    <video class="section-video" autoplay loop muted playsinline>
+      <source src="6.mp4" type="video/mp4">
+    </video>
+    <div class="section-overlay"></div>
+
+    <div class="section-content">
+      <div class="glass-card">
+        <p class="subtitle-top">Tanda Kasih</p>
+        <h2 class="serif-heading" style="margin-top: 6px;">Wedding Gift</h2>
+        <p class="gift-desc">
+          Doa restu Anda merupakan karunia yang sangat berarti bagi kami. Namun jika memberi adalah ungkapan tanda kasih, Anda dapat memberi kado secara cashless melalui rekening berikut:
+        </p>
+
+        <div class="bank-card">
+          <p class="bank-name">Bank BCA</p>
+          <p class="account-number" id="rek-1">1234567890</p> <!-- GANTI 1234567890 DENGAN NOMOR REKENING ASLI ANDA -->
+          <p class="account-holder">a.n. Nama Mempelai Pria</p>
+          <button type="button" class="btn-copy" onclick="copyRekening('rek-1', this)">Salin No. Rekening</button>
+        </div>
+
+        <div class="bank-card" style="margin-bottom: 0;">
+          <p class="bank-name">Bank Mandiri</p>
+          <p class="account-number" id="rek-2">0987654321</p> <!-- GANTI 0987654321 DENGAN NOMOR REKENING ASLI ANDA -->
+          <p class="account-holder">a.n. Nama Mempelai Wanita</p>
+          <button type="button" class="btn-copy" onclick="copyRekening('rek-2', this)">Salin No. Rekening</button>
+        </div>
+
+        <!-- Gambar QRIS di Bagian Bawah Halaman Gift -->
+        <div class="qris-box">
+          <span class="qris-label">Scan QRIS</span>
+          <img src="QRIS.jpeg" alt="Kode QRIS Wedding Gift" class="qris-image">
+        </div>
+      </div>
+    </div>
+  </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. HALAMAN PENUTUP (Background 6.mp4) -->
+  <section id="penutup" class="page-section">
+    <video class="section-video" autoplay loop muted playsinline>
+      <source src="6.mp4" type="video/mp4">
+    </video>
+    <div class="section-overlay"></div>
+
+    <div class="section-content">
+      <div class="glass-card">
+        <h2 class="serif-heading">Terima Kasih</h2>
+        <p class="closing-text">
+          Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu kepada kedua mempelai.
+        </p>
+        <p class="closing-salam">Wassalamu'alaikum Wr. Wb.</p>
+        <p style="font-size: 12px; color: #4b5563; margin-top: 16px;">Kami yang berbahagia,</p>
+        <h3 class="script-title" style="font-size: 38px; margin-top: 4px;">Putra &amp; Putri</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAVIGASI BAWAH (Cover, Pengantin, Akad, Resepsi, RSVP) -->
+  <nav class="bottom-nav" aria-label="Navigasi Undangan">
+    <a href="#cover" class="nav-item active" data-target="cover">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Cover</span>
+    </a>
+    <a href="#pengantin" class="nav-item" data-target="pengantin">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>Pengantin</span>
+    </a>
+    <a href="#akad" class="nav-item" data-target="akad">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>
+      <span>Akad</span>
+    </a>
+    <a href="#resepsi" class="nav-item" data-target="resepsi">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Resepsi</span>
+    </a>
+    <a href="#rsvp" class="nav-item" data-target="rsvp">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>RSVP</span>
+    </a>
+  </nav>
+
+  <script>
+    // Kontrol Audio Latar (JVKE - golden hour)
+    const bgMusic = document.getElementById("bg-music");
+    const musicToggle = document.getElementById("music-toggle");
+    const iconMusicOff = document.getElementById("icon-music-off");
+    const iconMusicOn = document.getElementById("icon-music-on");
+    const openInvitationBtn = document.querySelector('#cover .btn-primary');
+
+    function updateMusicUI(isPlaying) {
+      musicToggle.classList.toggle("playing", isPlaying);
+      iconMusicOff.style.display = isPlaying ? "none" : "block";
+      iconMusicOn.style.display = isPlaying ? "block" : "none";
+    }
+
+    function playMusic() {
+      if (!bgMusic) return;
+      bgMusic.play().then(() => {
+        updateMusicUI(true);
+      }).catch(() => {
+        updateMusicUI(false);
+      });
+    }
+
+    function toggleMusic() {
+      if (!bgMusic) return;
+      if (bgMusic.paused) {
+        playMusic();
+      } else {
+        bgMusic.pause();
+        updateMusicUI(false);
+      }
+    }
+
+    if (musicToggle) {
+      musicToggle.addEventListener("click", toggleMusic);
+    }
+
+    // Otomatis putar musik saat tombol "Buka Undangan" di Cover diklik
+    if (openInvitationBtn) {
+      openInvitationBtn.addEventListener("click", () => {
+        if (bgMusic && bgMusic.paused) {
+          playMusic();
+        }
+      });
+    }
+
+    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzLBnf431Jj1sq4aAYUAFClaXaAG5dcoZ2aGAlNlKorz2aFIWmHXVJFbO8F4EvYRUGe/exec";
+    const MAX_UCAPAN = 2;
+
+    // 1. Ambil nama tamu otomatis dari parameter URL (?to=Nama+Tamu) jika ada
+    const urlParams = new URLSearchParams(window.location.search);
+    const namaTamuParam = urlParams.get("to");
+    if (namaTamuParam) {
+      document.getElementById("guest-name").textContent = namaTamuParam;
+      document.getElementById("nama").value = namaTamuParam;
+    }
+
+    // 2. Fungsi Salin Nomor Rekening (Halaman Gift)
+    function copyRekening(elementId, buttonEl) {
+      const nomor = document.getElementById(elementId).textContent.trim();
+      navigator.clipboard.writeText(nomor).then(() => {
+        const originalText = buttonEl.textContent;
+        buttonEl.textContent = "Tersalin!";
+        buttonEl.style.backgroundColor = "#16a34a";
+        setTimeout(() => {
+          buttonEl.textContent = originalText;
+          buttonEl.style.backgroundColor = "#1f1f1f";
+        }, 2000);
+      }).catch(() => {
+        alert("Nomor rekening: " + nomor);
+      });
+    }
+
+    // 3. Highlight Navigasi Bawah otomatis saat halaman di-scroll
+    const navItems = document.querySelectorAll(".nav-item");
+    const trackedSections = ["cover", "pengantin", "akad", "resepsi", "rsvp"]
+      .map(id => document.getElementById(id))
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const activeId = entry.target.id;
+          navItems.forEach(item => {
+            item.classList.toggle("active", item.getAttribute("data-target") === activeId);
+          });
+        }
+      });
+    }, { threshold: 0.45 });
+
+    trackedSections.forEach(sec => observer.observe(sec));
+
+    // 4. Logika Form RSVP & Spreadsheet
+    const form = document.getElementById("rsvp-form");
+    const btnKirim = document.getElementById("btn-kirim");
+    const statusMsg = document.getElementById("status-msg");
+    const optionButtons = document.querySelectorAll(".btn-option");
+    const kehadiranInput = document.getElementById("kehadiran");
+    const jumlahInput = document.getElementById("jumlah");
+    const ucapanListEl = document.getElementById("ucapan-list");
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    optionButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        optionButtons.forEach(btn => btn.classList.remove("active"));
+        button.classList.add("active");
+        
+        const nilai = button.getAttribute("data-value");
+        kehadiranInput.value = nilai;
+
+        if (nilai === "Tidak Hadir") {
+          jumlahInput.value = 1;
+        }
+      });
+    });
+
+    function renderUcapan(list) {
+      if (!Array.isArray(list) || list.length === 0) {
+        ucapanListEl.innerHTML = `<div class="ucapan-empty">Belum ada ucapan. Jadilah yang pertama mengirimkan doa!</div>`;
+        return;
+      }
+
+      const terbatas = list.slice(0, MAX_UCAPAN);
+
+      ucapanListEl.innerHTML = terbatas.map(item => {
+        const isHadir = item.status === "Hadir";
+        const badgeClass = isHadir ? "badge-hadir" : "badge-tidak-hadir";
+        const badgeText = item.status ? escapeHTML(item.status) : "";
+
+        return `
+          <div class="ucapan-card">
+            <div class="ucapan-header">
+              <span class="ucapan-nama">${escapeHTML(item.nama)}</span>
+              ${badgeText ? `<span class="ucapan-badge ${badgeClass}">${badgeText}</span>` : ""}
+            </div>
+            ${item.waktu ? `<span class="ucapan-waktu">${escapeHTML(item.waktu)}</span>` : ""}
+            <p class="ucapan-teks">${escapeHTML(item.ucapan)}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function loadData() {
+      if (SCRIPT_URL === "URL_APPS_SCRIPT_ANDA") {
+        ucapanListEl.innerHTML = `<div class="ucapan-empty">Masukkan URL Apps Script untuk menampilkan ucapan.</div>`;
+        return Promise.resolve();
+      }
+
+      return fetch(SCRIPT_URL)
+        .then(response => response.json())
+        .then(data => {
+          document.getElementById("count-hadir").textContent = data.hadir;
+          document.getElementById("count-tidak-hadir").textContent = data.tidakHadir;
+          renderUcapan(data.ucapan);
+        })
+        .catch(error => {
+          console.error("Gagal memuat data:", error);
+          ucapanListEl.innerHTML = `<div class="ucapan-empty">Gagal memuat daftar ucapan.</div>`;
+        });
+    }
+
+    loadData();
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      
+      if (SCRIPT_URL === "URL_APPS_SCRIPT_ANDA") {
+        alert("Harap masukkan URL Google Apps Script terlebih dahulu di dalam kode!");
+        return;
+      }
+
+      btnKirim.disabled = true;
+      btnKirim.textContent = "Mengirim...";
+      statusMsg.textContent = "";
+
+      const formData = new FormData(form);
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        body: formData
+      })
+      .then(response => response.json())
+      .then(() => {
+        btnKirim.disabled = false;
+        btnKirim.textContent = "Kirim";
+        statusMsg.style.color = "#16a34a";
+        statusMsg.textContent = "Terima kasih! Konfirmasi kehadiran Anda telah tersimpan.";
+        
+        form.reset();
+        optionButtons[0].click();
+
+        loadData().then(() => {
+          const targetUcapan = document.getElementById("ucapan-doa");
+          if (targetUcapan) {
+            targetUcapan.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      })
+      .catch(error => {
+        btnKirim.disabled = false;
+        btnKirim.textContent = "Kirim";
+        statusMsg.style.color = "#dc2626";
+        statusMsg.textContent = "Terjadi kesalahan. Silakan coba lagi.";
+        console.error("Error:", error);
+      });
+    });
+
+    // Countdown Akad & Resepsi
+    function startCountdown(elementId, targetDateStr, finishedText) {
+      const container = document.getElementById(elementId);
+      if (!container) return;
+
+      const targetTime = new Date(targetDateStr).getTime();
+      const daysEl = container.querySelector('[data-unit="days"]');
+      const hoursEl = container.querySelector('[data-unit="hours"]');
+      const minutesEl = container.querySelector('[data-unit="minutes"]');
+      const secondsEl = container.querySelector('[data-unit="seconds"]');
+
+      function update() {
+        const now = Date.now();
+        const distance = targetTime - now;
+
+        if (distance <= 0) {
+          container.outerHTML = `<p class="countdown-status">${finishedText}</p>`;
+          clearInterval(timer);
+          return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        daysEl.textContent = String(days).padStart(2, "0");
+        hoursEl.textContent = String(hours).padStart(2, "0");
+        minutesEl.textContent = String(minutes).padStart(2, "0");
+        secondsEl.textContent = String(seconds).padStart(2, "0");
+      }
+
+      update();
+      const timer = setInterval(update, 1000);
+    }
+
+    // Sesuaikan tanggal & jam acara (Format: YYYY-MM-DDTHH:MM:SS+07:00)
+    startCountdown("countdown-akad", "2026-12-24T08:00:00+07:00", "Acara Akad Nikah Sedang Berlangsung / Telah Selesai");
+    startCountdown("countdown-resepsi", "2026-12-25T11:00:00+07:00", "Acara Resepsi Sedang Berlangsung / Telah Selesai");
+  </script>
+
+</body>
+</html>
